@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>金钱卦 - 六爻占卜</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "KaiTi", "STKaiti", "Microsoft YaHei", "SimSun", serif;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect fill="%23f5f0e6" width="100" height="100"/><path fill="%23d4c5b0" d="M0 0 L100 100 M100 0 L0 100" opacity="0.1"/></svg>');
+            background-color: #f5f0e6;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            font-size: 18px;
+        }
+        .container {
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.98), rgba(245, 240, 230, 0.95));
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 700px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            border: 3px solid #8b7355;
+            position: relative;
+        }
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            bottom: 10px;
+            border: 2px solid #d4c5b0;
+            border-radius: 15px;
+            pointer-events: none;
+        }
+        h1 { 
+            text-align: center; 
+            color: #8b4513; 
+            font-size: 3em; 
+            margin-bottom: 10px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            font-family: "KaiTi", "STKaiti", serif;
+        }
+        .subtitle { 
+            text-align: center; 
+            color: #6b5345; 
+            margin-bottom: 30px; 
+            font-size: 1.4em;
+            font-style: italic;
+            font-family: "KaiTi", "STKaiti", serif;
+        }
+        
+        /* 帮助按钮 */
+        .help-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #8b7355, #6b5345);
+            color: #f5f0e6;
+            border: 2px solid #c4a574;
+            font-size: 1.5em;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(139, 115, 85, 0.3);
+            z-index: 100;
+        }
+        .help-btn:hover {
+            transform: scale(1.1) rotate(15deg);
+            box-shadow: 0 6px 20px rgba(139, 115, 85, 0.5);
+            background: linear-gradient(145deg, #a08060, #8b7355);
+        }
+        
+        /* 帮助模态框 */
+        .help-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.3s ease;
+        }
+        .help-modal.show {
+            display: flex;
+        }
+        .help-content {
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.98), rgba(245, 240, 230, 0.95));
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 800px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+            border: 3px solid #8b7355;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            animation: slideIn 0.3s ease;
+        }
+        .help-content h2 {
+            color: #8b4513;
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 2em;
+            font-family: "KaiTi", "STKaiti", serif;
+        }
+        .help-content h3 {
+            color: #8b4513;
+            margin: 25px 0 15px 0;
+            font-size: 1.4em;
+            border-bottom: 2px solid #d4c5b0;
+            padding-bottom: 10px;
+        }
+        .help-content p {
+            color: #5a4a3a;
+            line-height: 1.8;
+            margin: 15px 0;
+            font-family: "Microsoft YaHei", "SimHei", sans-serif;
+        }
+        .help-content ul {
+            margin: 15px 0;
+            padding-left: 30px;
+        }
+        .help-content li {
+            color: #5a4a3a;
+            line-height: 1.8;
+            margin: 10px 0;
+            font-family: "Microsoft YaHei", "SimHei", sans-serif;
+        }
+        .help-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #c41e3a, #8b1515);
+            color: white;
+            border: 2px solid #8b1515;
+            font-size: 1.5em;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+        .help-close:hover {
+            transform: scale(1.1) rotate(90deg);
+            background: linear-gradient(145deg, #e03050, #a02020);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes slideIn {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        /* 起卦前提示 */
+        .ritual-notice {
+            background: linear-gradient(145deg, #f8f4e8, #f0e6d2);
+            border: 2px solid #c4a574;
+            border-radius: 15px;
+            padding: 20px 25px;
+            margin: 20px 0;
+            position: relative;
+            font-family: "Microsoft YaHei", "SimHei", sans-serif;
+            text-align: center;
+        }
+        .ritual-notice h3 {
+            color: #8b4513;
+            text-align: center;
+            margin-bottom: 12px;
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+        .ritual-notice ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            text-align: center;
+        }
+        .ritual-notice li {
+            padding: 5px 0;
+            color: #5a4a3a;
+            line-height: 1.6;
+            padding-left: 22px;
+            position: relative;
+            font-size: 0.95em;
+            display: inline-block;
+            text-align: left;
+        }
+        .ritual-notice li::before {
+            content: '📿';
+            position: absolute;
+            left: 0;
+            font-size: 0.9em;
+        }
+        .ritual-notice .warning {
+            color: #c41e3a;
+            font-weight: bold;
+            text-align: center;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px dashed #c4a574;
+            font-size: 0.95em;
+        }
+        .question-input {
+            margin: 20px 0;
+            padding: 20px;
+            background: linear-gradient(145deg, #f8f4e8, #f0e6d2);
+            border-radius: 15px;
+            border: 2px solid #c4a574;
+        }
+        .question-input label {
+            display: block;
+            color: #5a4a3a;
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .question-input textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #d4c5b0;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 80px;
+            box-sizing: border-box;
+            background: rgba(255, 255, 255, 0.8);
+        }
+        .coins-area {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin: 30px 0;
+        }
+        .coin {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            position: relative;
+            border: 4px solid #8b7355;
+        }
+        /* 现代钱币样式 - 正面（数字面） */
+        .coin.front {
+            background: radial-gradient(circle, #ffd700 0%, #daa520 50%, #b8860b 100%);
+            color: #3d2817;
+            text-shadow: 1px 1px 2px rgba(255,255,255,0.6);
+        }
+        /* 现代钱币样式 - 反面（花纹面） */
+        .coin.back {
+            background: radial-gradient(circle, #cd853f 0%, #a0522d 50%, #8b4513 100%);
+            color: #3d2817;
+            text-shadow: 1px 1px 2px rgba(255,255,255,0.6);
+        }
+        .coin.flipping { animation: flip 0.6s ease-in-out; }
+        @keyframes flip {
+            0% { transform: rotateY(0deg); }
+            50% { transform: rotateY(180deg); }
+            100% { transform: rotateY(360deg); }
+        }
+        .throw-btn {
+            display: block;
+            width: 220px;
+            margin: 30px auto;
+            padding: 15px 40px;
+            font-size: 1.4em;
+            background: linear-gradient(145deg, #8b4513, #5a2d0c);
+            color: #f5f0e6;
+            border: 2px solid #c4a574;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 20px rgba(139, 69, 19, 0.4);
+            font-family: inherit;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+        .throw-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(139, 69, 19, 0.6);
+            background: linear-gradient(145deg, #a0522d, #8b4513);
+        }
+        .throw-btn:active {
+            transform: translateY(-1px);
+        }
+        .throw-btn:disabled {
+            background: linear-gradient(145deg, #a8a8a8, #6b6b6b);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+            border-color: #d4c5b0;
+        }
+        .result-area {
+            margin-top: 30px;
+            padding: 25px;
+            background: linear-gradient(145deg, #f8f4e8, #f0e6d2);
+            border-radius: 15px;
+            border: 2px solid #c4a574;
+            display: none;
+        }
+        .result-area.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .hexagram-name { 
+            font-size: 2.8em; 
+            color: #8b4513; 
+            margin-bottom: 10px; 
+            text-align: center;
+            font-weight: bold;
+        }
+        .hexagram-symbol { 
+            font-size: 5em; 
+            text-align: center; 
+            margin: 15px 0; 
+            color: #8b4513;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        .lines-display {
+            display: flex;
+            flex-direction: column-reverse;
+            align-items: center;
+            gap: 8px;
+            margin: 20px 0;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 10px;
+        }
+        .line {
+            width: 140px;
+            height: 16px;
+            background: #3d2817;
+            position: relative;
+            border-radius: 2px;
+        }
+        .line.yin::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 40px;
+            height: 16px;
+            background: #f5f0e6;
+            border-radius: 2px;
+        }
+        .line.changing { 
+            background: #c41e3a;
+            box-shadow: 0 0 10px rgba(196, 30, 58, 0.5);
+        }
+        .interpretation {
+            margin-top: 20px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+            border-left: 4px solid #8b4513;
+            min-height: 100px;
+            font-size: 1em;
+            font-family: "Microsoft YaHei", "SimHei", sans-serif;
+        }
+        .interpretation h3 { 
+            color: #8b4513; 
+            margin-bottom: 10px;
+            font-size: 1.4em;
+        }
+        .interpretation p { color: #5a4a3a; line-height: 1.8; }
+        
+        /* 加载动画 */
+        .loading-spinner {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #d4c5b0;
+            border-top: 4px solid #8b4513;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .loading-text {
+            margin-top: 15px;
+            color: #8b4513;
+            font-size: 1.1em;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        .reset-btn {
+            display: none;
+            width: 150px;
+            margin: 20px auto;
+            padding: 10px 30px;
+            font-size: 1em;
+            background: linear-gradient(145deg, #8b7355, #6b5345);
+            color: #f5f0e6;
+            border: 2px solid #c4a574;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            font-weight: bold;
+        }
+        .reset-btn.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        .reset-btn:hover { 
+            background: linear-gradient(145deg, #a08060, #8b7355);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(139, 115, 85, 0.4);
+        }
+        .coin-values {
+            text-align: center;
+            margin: 15px 0;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 10px;
+            font-size: 0.95em;
+            color: #5a4a3a;
+            border: 1px solid #d4c5b0;
+            font-family: "Microsoft YaHei", "SimHei", sans-serif;
+        }
+        .steps-display { 
+            margin: 20px 0; 
+            padding: 15px; 
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 10px;
+            border: 1px solid #d4c5b0;
+            font-family: "Microsoft YaHei", "SimHei", sans-serif;
+        }
+        .step {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px dashed #d4c5b0;
+            color: #5a4a3a;
+        }
+        .step:last-child { border-bottom: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <button class="help-btn" id="helpBtn" title="查看帮助">?</button>
+        <h1>🪙 算一卦 🪙</h1>
+        <p class="subtitle">六爻占卜 · 趋吉避凶</p>
+
+        <!-- 起卦前提示 -->
+        <div class="ritual-notice">
+            <h3>🙏 起卦须知</h3>
+            <ul>
+                <li>请先静坐片刻，平复心情，排除杂念</li>
+                <li>在心中默念您想占卜的事情，意念要专注</li>
+                <li>一事一卦，切勿重复占问同一件事情</li>
+                <li>心诚则灵，请以虔诚之心对待占卜</li>
+            </ul>
+            <p class="warning">⚠️ 注意：一事只能起一卦，一日不宜超过三卦</p>
+        </div>
+
+        <div class="question-input">
+            <label for="userQuestion">🙏 请在心中默念您想占卜的事情，然后写下：</label>
+            <textarea id="userQuestion" placeholder="例如：我的事业运程如何？近期财运怎样？"></textarea>
+        </div>
+
+        <div class="coins-area" id="coinsArea">
+            <div class="coin front" data-index="0">正</div>
+            <div class="coin front" data-index="1">正</div>
+            <div class="coin front" data-index="2">正</div>
+        </div>
+
+        <div class="coin-values" id="coinValues">请点击"掷钱币"按钮开始掷三枚钱币，共投掷六次</div>
+
+        <button class="throw-btn" id="throwBtn">掷钱币</button>
+
+        <div class="result-area" id="resultArea">
+            <div class="hexagram-name" id="hexagramName"></div>
+            <div class="lines-display" id="linesDisplay"></div>
+            <div class="steps-display" id="stepsDisplay"></div>
+            <div class="interpretation">
+                <h3>📜 解卦</h3>
+                <p id="interpretation"></p>
+            </div>
+            <button class="reset-btn" id="resetBtn">重新起卦</button>
+        </div>
+    </div>
+
+    <!-- 帮助模态框 -->
+    <div class="help-modal" id="helpModal">
+        <div class="help-content">
+            <button class="help-close" id="helpClose">×</button>
+            <h2>📖 算一卦 - 使用指南</h2>
+            
+            <h3>🎯 什么是金钱卦？</h3>
+            <p>金钱卦，又称六爻卦、文王卦，是中国传统占卜方法之一，起源于周朝。它通过投掷三枚钱币六次，得到一个六爻卦象，再根据《易经》的卦辞、爻辞来预测事物的发展趋势和吉凶祸福。</p>
+            <p>金钱卦历经数千年传承，被广泛应用于决策参考、运势预测、人生指引等方面，是中华传统文化的重要组成部分。</p>
+            
+            <h3>🔮 金钱卦的原理</h3>
+            <p>金钱卦基于《易经》的阴阳哲学和八卦理论：</p>
+            <ul>
+                <li><strong>阴阳理论：</strong>宇宙万物都由阴阳两种对立统一的力量构成</li>
+                <li><strong>三才之道：</strong>天、地、人三才相互感应，钱币投掷结果反映天地人三才的信息</li>
+                <li><strong>六爻成卦：</strong>三次投掷得一爻，六次投掷得六爻，组成一个完整的卦象</li>
+                <li><strong>变爻转化：</strong>老阳（三正面）和老阴（三反面）为变爻，会产生变化，形成变卦</li>
+            </ul>
+            
+            <h3>📱 如何使用本产品</h3>
+            <p><strong>第一步：静心准备</strong></p>
+            <ul>
+                <li>找一个安静的环境，让自己放松下来</li>
+                <li>在输入框中写下您想占卜的事情（如：事业运程、财运、感情等）</li>
+                <li>深呼吸数次，排除杂念，让心静下来</li>
+            </ul>
+            
+            <p><strong>第二步：投掷钱币</strong></p>
+            <ul>
+                <li>点击"掷钱币"按钮，系统会随机生成三枚钱币的正反面</li>
+                <li>共需投掷六次，每次产生一爻（从初爻到上爻）</li>
+                <li>每次投掷后，系统会显示结果：
+                    <ul>
+                        <li>三正面（老阳爻）⚡ - 阳变阴，为变爻</li>
+                        <li>两正一反（少阳爻） - 阳爻，不变</li>
+                        <li>一正两反（少阴爻） - 阴爻，不变</li>
+                        <li>三反面（老阴爻）⚡ - 阴变阳，为变爻</li>
+                    </ul>
+                </li>
+            </ul>
+            
+            <p><strong>第三步：查看解卦</strong></p>
+            <ul>
+                <li>六次投掷完成后，系统会自动排出卦象</li>
+                <li>显示本卦（初始卦象）和变卦（如有变爻）</li>
+                <li>AI 会结合您的问题和卦象，提供详细的解卦分析</li>
+                <li>解卦包括：卦象解析、综合解读、行动建议、总结</li>
+            </ul>
+            
+            <h3>⚠️ 注意事项</h3>
+            <ul>
+                <li><strong>一事一卦：</strong>同一件事情不要重复占卜，一天内不宜超过三卦</li>
+                <li><strong>心诚则灵：</strong>占卜时保持虔诚、专注的心态，不要嬉戏玩闹</li>
+                <li><strong>客观参考：</strong>卦象提供的是趋势和建议，最终决策还需结合实际情况</li>
+                <li><strong>正念向善：</strong>不宜占问违法乱纪、损害他人之事</li>
+                <li><strong>理性对待：</strong>占卜结果仅供参考，不应盲目迷信，更不应因此做出极端行为</li>
+            </ul>
+            
+            <h3>💡 温馨提示</h3>
+            <p>《易经》说："积善之家，必有余庆；积不善之家，必有余殃。"占卜的真正意义在于认识自己、调整心态、趋吉避凶。无论卦象吉凶，都要保持积极乐观的心态，努力行善积德，这样才能真正改变命运。</p>
+            <p>祝您占卜顺利，心想事成！🙏</p>
+        </div>
+    </div>
+
+    <script>
+        // 八卦基本爻象（从初爻到上爻）
+        const trigrams = {
+            '乾': [1,1,1], // 天
+            '坤': [0,0,0], // 地
+            '震': [1,0,0], // 雷
+            '坎': [0,1,0], // 水
+            '艮': [0,0,1], // 山
+            '巽': [0,1,1], // 风
+            '离': [1,0,1], // 火
+            '兑': [1,1,0]  // 泽
+        };
+
+        // 根据上下卦生成 64 卦爻象
+        function buildHexagram(lower, upper) {
+            return [...trigrams[lower], ...trigrams[upper]];
+        }
+
+        // 64 卦数据（lines 数组：索引 0=初爻，索引 5=上爻）
+        // 1=阳爻，0=阴爻
+        // 数据来源：根据周易 8 卦基本爻象生成
+        const hexagrams = {
+            1: { name: "乾为天", symbol: "䷀", lines: buildHexagram('乾', '乾') },
+            2: { name: "坤为地", symbol: "䷁", lines: buildHexagram('坤', '坤') },
+            3: { name: "水雷屯", symbol: "䷂", lines: buildHexagram('震', '坎') },
+            4: { name: "山水蒙", symbol: "䷃", lines: buildHexagram('坎', '艮') },
+            5: { name: "水天需", symbol: "䷄", lines: buildHexagram('乾', '坎') },
+            6: { name: "天水讼", symbol: "䷅", lines: buildHexagram('坎', '乾') },
+            7: { name: "地水师", symbol: "䷆", lines: buildHexagram('坎', '坤') },
+            8: { name: "水地比", symbol: "䷇", lines: buildHexagram('坤', '坎') },
+            9: { name: "风天小畜", symbol: "䷈", lines: buildHexagram('乾', '巽') },
+            10: { name: "天泽履", symbol: "䷉", lines: buildHexagram('兑', '乾') },
+            11: { name: "地天泰", symbol: "䷊", lines: buildHexagram('乾', '坤') },
+            12: { name: "天地否", symbol: "䷋", lines: buildHexagram('坤', '乾') },
+            13: { name: "天火同人", symbol: "䷌", lines: buildHexagram('离', '乾') },
+            14: { name: "火天大有", symbol: "䷍", lines: buildHexagram('乾', '离') },
+            15: { name: "地山谦", symbol: "䷎", lines: buildHexagram('艮', '坤') },
+            16: { name: "雷地豫", symbol: "䷏", lines: buildHexagram('坤', '震') },
+            17: { name: "泽雷随", symbol: "䷐", lines: buildHexagram('震', '兑') },
+            18: { name: "山风蛊", symbol: "䷑", lines: buildHexagram('巽', '艮') },
+            19: { name: "地泽临", symbol: "䷒", lines: buildHexagram('兑', '坤') },
+            20: { name: "风地观", symbol: "䷓", lines: buildHexagram('坤', '巽') },
+            21: { name: "火雷噬嗑", symbol: "䷔", lines: buildHexagram('震', '离') },
+            22: { name: "山火贲", symbol: "䷕", lines: buildHexagram('离', '艮') },
+            23: { name: "山地剥", symbol: "䷖", lines: buildHexagram('坤', '艮') },
+            24: { name: "地雷复", symbol: "䷗", lines: buildHexagram('震', '坤') },
+            25: { name: "天雷无妄", symbol: "䷘", lines: buildHexagram('震', '乾') },
+            26: { name: "山天大畜", symbol: "䷙", lines: buildHexagram('乾', '艮') },
+            27: { name: "山雷颐", symbol: "䷚", lines: buildHexagram('震', '艮') },
+            28: { name: "泽风大过", symbol: "䷛", lines: buildHexagram('巽', '兑') },
+            29: { name: "坎为水", symbol: "䷜", lines: buildHexagram('坎', '坎') },
+            30: { name: "离为火", symbol: "䷝", lines: buildHexagram('离', '离') },
+            31: { name: "泽山咸", symbol: "䷞", lines: buildHexagram('艮', '兑') },
+            32: { name: "雷风恒", symbol: "䷟", lines: buildHexagram('巽', '震') },
+            33: { name: "天山遁", symbol: "䷠", lines: buildHexagram('艮', '乾') },
+            34: { name: "雷天大壮", symbol: "䷡", lines: buildHexagram('乾', '震') },
+            35: { name: "火地晋", symbol: "䷢", lines: buildHexagram('坤', '离') },
+            36: { name: "地火明夷", symbol: "䷣", lines: buildHexagram('离', '坤') },
+            37: { name: "风火家人", symbol: "䷤", lines: buildHexagram('离', '巽') },
+            38: { name: "火泽睽", symbol: "䷥", lines: buildHexagram('兑', '离') },
+            39: { name: "水山蹇", symbol: "䷦", lines: buildHexagram('艮', '坎') },
+            40: { name: "雷水解", symbol: "䷧", lines: buildHexagram('坎', '震') },
+            41: { name: "山泽损", symbol: "䷨", lines: buildHexagram('兑', '艮') },
+            42: { name: "风雷益", symbol: "䷩", lines: buildHexagram('震', '巽') },
+            43: { name: "泽天夬", symbol: "䷪", lines: buildHexagram('乾', '兑') },
+            44: { name: "天风姤", symbol: "䷫", lines: buildHexagram('巽', '乾') },
+            45: { name: "泽地萃", symbol: "䷬", lines: buildHexagram('坤', '兑') },
+            46: { name: "地风升", symbol: "䷭", lines: buildHexagram('巽', '坤') },
+            47: { name: "泽水困", symbol: "䷮", lines: buildHexagram('坎', '兑') },
+            48: { name: "水风井", symbol: "䷯", lines: buildHexagram('巽', '坎') },
+            49: { name: "泽火革", symbol: "䷰", lines: buildHexagram('离', '兑') },
+            50: { name: "火风鼎", symbol: "䷱", lines: buildHexagram('巽', '离') },
+            51: { name: "震为雷", symbol: "䷲", lines: buildHexagram('震', '震') },
+            52: { name: "艮为山", symbol: "䷳", lines: buildHexagram('艮', '艮') },
+            53: { name: "风山渐", symbol: "䷴", lines: buildHexagram('艮', '巽') },
+            54: { name: "雷泽归妹", symbol: "䷵", lines: buildHexagram('兑', '震') },
+            55: { name: "雷火丰", symbol: "䷶", lines: buildHexagram('离', '震') },
+            56: { name: "火山旅", symbol: "䷷", lines: buildHexagram('艮', '离') },
+            57: { name: "巽为风", symbol: "䷸", lines: buildHexagram('巽', '巽') },
+            58: { name: "兑为泽", symbol: "䷹", lines: buildHexagram('兑', '兑') },
+            59: { name: "风水涣", symbol: "䷺", lines: buildHexagram('坎', '巽') },
+            60: { name: "水泽节", symbol: "䷻", lines: buildHexagram('兑', '坎') },
+            61: { name: "风泽中孚", symbol: "䷼", lines: buildHexagram('兑', '巽') },
+            62: { name: "雷山小过", symbol: "䷽", lines: buildHexagram('艮', '震') },
+            63: { name: "水火既济", symbol: "䷾", lines: buildHexagram('离', '坎') },
+            64: { name: "火水未济", symbol: "䷿", lines: buildHexagram('坎', '离') }
+        };
+
+        const API_BASE_URL = 'http://localhost:5000/api';
+        let throwCount = 0;
+        let allResults = [];
+        let currentStep = 0;
+
+        const throwBtn = document.getElementById('throwBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const coinsArea = document.getElementById('coinsArea');
+        const resultArea = document.getElementById('resultArea');
+        const coinValues = document.getElementById('coinValues');
+        const stepsDisplay = document.getElementById('stepsDisplay');
+        const userQuestionInput = document.getElementById('userQuestion');
+
+        function getRandomCoin() {
+            return Math.random() < 0.5 ? 0 : 1;
+        }
+
+        function throwThreeCoins(coins) {
+            const sum = coins.reduce((a, b) => a + b, 0);
+            // 1=正面，0=反面
+            // 3 正面 (1+1+1=3) = 老阳 (9) ⚡
+            // 2 正 1 反 (1+1+0=2) = 少阳 (7) 
+            // 1 正 2 反 (1+0+0=1) = 少阴 (8)
+            // 3 反面 (0+0+0=0) = 老阴 (6) ⚡
+            if (sum === 3) return { value: 9, description: '三正面（老阳爻，阳变阴）' };
+            if (sum === 2) return { value: 7, description: '两正一反（少阳爻，不变）' };
+            if (sum === 1) return { value: 8, description: '一正两反（少阴爻，不变）' };
+            return { value: 6, description: '三反面（老阴爻，阴变阳）' };
+        }
+
+        function flipCoins(callback) {
+            const coins = coinsArea.querySelectorAll('.coin');
+            let results = [];
+            for (let i = 0; i < 3; i++) results.push(getRandomCoin());
+
+            coins.forEach((coin, index) => {
+                setTimeout(() => {
+                    coin.classList.add('flipping');
+                    setTimeout(() => {
+                        coin.classList.remove('front', 'back');
+                        coin.classList.add(results[index] === 1 ? 'front' : 'back');
+                        coin.textContent = results[index] === 1 ? '正' : '反';
+                        coin.classList.remove('flipping');
+                        if (index === 2 && callback) callback(results);
+                    }, 300);
+                }, index * 150);
+            });
+        }
+
+        function findHexagramId(lines) {
+            // lines[0] 是初爻（第一次掷），lines[5] 是上爻（第六次掷）
+            // 卦象数据中 lines[0] 也是初爻，lines[5] 是上爻
+            // 直接匹配每一爻的阴阳
+            console.log('查找卦象，输入 lines:', lines);
+            
+            for (let id in hexagrams) {
+                const hexLines = hexagrams[id].lines;
+                let match = true;
+                for (let i = 0; i < 6; i++) {
+                    const isYang = lines[i] === 7 || lines[i] === 9; // 7 少阳，9 老阳
+                    const isYin = lines[i] === 6 || lines[i] === 8;  // 6 老阴，8 少阴
+                    const hexIsYang = hexLines[i] === 1;
+                    const hexIsYin = hexLines[i] === 0;
+                    
+                    // 如果实际掷出的阳爻匹配卦象的阳爻，或者阴爻匹配阴爻
+                    if (isYang && !hexIsYang) { match = false; break; }
+                    if (isYin && !hexIsYin) { match = false; break; }
+                }
+                if (match) {
+                    console.log('找到匹配的卦象 ID:', id, hexagrams[id].name);
+                    return parseInt(id);
+                }
+            }
+            console.log('未找到匹配的卦象');
+            return null;
+        }
+
+        function calculateLines() {
+            let stepsHtml = '<div style="font-weight:bold;margin-bottom:10px;">六爻记录：</div>';
+            let currentLines = [];
+
+            for (let i = 0; i < 6; i++) {
+                currentLines.push(allResults[i].value);
+                const r = allResults[i];
+                const isChanging = r.value === 6 || r.value === 9;
+                stepsHtml += `<div class="step">
+                    <span>第${i + 1}爻</span>
+                    <span>${isChanging ? '⚡变 ' : ''}${r.description}</span>
+                </div>`;
+            }
+
+            stepsDisplay.innerHTML = stepsHtml;
+            return currentLines;
+        }
+
+        function showResult() {
+            const lines = calculateLines();
+            console.log('六爻结果 lines:', lines);
+            
+            const hexId = findHexagramId(lines);
+            console.log('找到的本卦 ID:', hexId);
+            
+            const hexagram = hexagrams[hexId];
+
+            if (!hexagram) {
+                document.getElementById('interpretation').textContent = '卦象查找失败，请重试。';
+                resultArea.classList.add('show');
+                return;
+            }
+
+            console.log('卦象信息:', hexagram);
+
+            document.getElementById('hexagramName').textContent = `${hexagram.name} ${hexagram.symbol}`;
+
+            let symbolHtml = '';
+            for (let i = 0; i < 6; i++) {
+                const isChanging = lines[i] === 6 || lines[i] === 9;
+                const isYin = lines[i] === 6 || lines[i] === 8;
+                symbolHtml += `<div class="line ${isYin ? 'yin' : ''} ${isChanging ? 'changing' : ''}"></div>`;
+            }
+            document.getElementById('linesDisplay').innerHTML = symbolHtml;
+
+            // 计算变卦
+            const changingLines = lines.map((line, index) => ({
+                value: line,
+                isChanging: line === 6 || line === 9
+            }));
+            
+            const hasChangingLines = changingLines.some(l => l.isChanging);
+            let changingHexagramId = null;
+            
+            if (hasChangingLines) {
+                // 计算变卦的爻象
+                const changingLinesArray = lines.map(line => {
+                    if (line === 9) return 8; // 老阳变少阴
+                    if (line === 6) return 7; // 老阴变少阳
+                    return line; // 不变
+                });
+                
+                console.log('变卦 lines:', changingLinesArray);
+                changingHexagramId = findHexagramId(changingLinesArray);
+                console.log('找到的变卦 ID:', changingHexagramId);
+                
+                if (changingHexagramId) {
+                    const changingHexagram = hexagrams[changingHexagramId];
+                    document.getElementById('hexagramName').textContent += ` → ${changingHexagram.name} ${changingHexagram.symbol}`;
+                }
+            }
+
+            // 清除旧的解卦内容，显示加载动画
+            document.getElementById('interpretation').innerHTML = `
+                <div class="loading-spinner">
+                    <div class="spinner"></div>
+                    <div class="loading-text">正在为您解卦，请稍候...</div>
+                </div>
+            `;
+
+            const question = userQuestionInput.value.trim();
+            fetchInterpretation(hexId, changingHexagramId, question);
+
+            resultArea.classList.add('show');
+            document.getElementById('resetBtn').classList.add('show');
+            throwBtn.disabled = true;
+        }
+
+        async function fetchInterpretation(hexagramId, changingHexagramId, question) {
+            try {
+                // 获取当前显示的卦名
+                const displayedName = document.getElementById('hexagramName').textContent;
+                console.log('=== 发送解卦请求 ===');
+                console.log('显示的卦名:', displayedName);
+                console.log('发送的卦象 ID:', hexagramId);
+                console.log('变卦 ID:', changingHexagramId);
+                console.log('用户问题:', question);
+
+                const response = await fetch(`${API_BASE_URL}/interpret`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        hexagramId,
+                        changingHexagramId: changingHexagramId || null,
+                        question
+                    })
+                });
+
+                console.log('响应状态:', response.status);
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const data = await response.json();
+                console.log('=== 收到解卦响应 ===');
+                console.log('返回的本卦:', data.hexagram);
+                console.log('返回的变卦:', data.changingHexagram);
+                console.log('问题类型:', data.questionType);
+
+                if (data.success) {
+                    document.getElementById('interpretation').innerHTML = data.interpretation;
+                } else {
+                    document.getElementById('interpretation').textContent = '获取解卦失败：' + (data.error || '未知错误');
+                }
+            } catch (error) {
+                console.error('获取解释失败:', error);
+                document.getElementById('interpretation').textContent = '无法连接到后端服务，请确保 server.py 正在运行。错误：' + error.message;
+            }
+        }
+
+        throwBtn.addEventListener('click', function() {
+            if (throwCount >= 6) {
+                showResult();
+                return;
+            }
+
+            flipCoins(function(results) {
+                const result = throwThreeCoins(results);
+                allResults.push(result);
+                throwCount++;
+                currentStep++;
+
+                coinValues.textContent = `已掷 ${throwCount}/6 次爻，当前为第${throwCount}爻`;
+
+                if (throwCount === 6) {
+                    setTimeout(() => {
+                        coinValues.textContent = '六爻已排完！';
+                        setTimeout(showResult, 500);
+                    }, 300);
+                }
+            });
+        });
+
+        resetBtn.addEventListener('click', function() {
+            throwCount = 0;
+            allResults = [];
+            currentStep = 0;
+
+            resultArea.classList.remove('show');
+            document.getElementById('resetBtn').classList.remove('show');
+            throwBtn.disabled = false;
+            coinValues.textContent = '请点击"掷钱币"按钮开始掷三枚钱币';
+            
+            // 清除解卦内容
+            document.getElementById('interpretation').textContent = '';
+
+            const coins = coinsArea.querySelectorAll('.coin');
+            coins.forEach(coin => {
+                coin.classList.remove('front', 'back');
+                coin.classList.add('front');
+                coin.textContent = '正';
+            });
+        });
+
+        // 帮助按钮功能
+        const helpBtn = document.getElementById('helpBtn');
+        const helpModal = document.getElementById('helpModal');
+        const helpClose = document.getElementById('helpClose');
+
+        helpBtn.addEventListener('click', function() {
+            helpModal.classList.add('show');
+        });
+
+        helpClose.addEventListener('click', function() {
+            helpModal.classList.remove('show');
+        });
+
+        // 点击模态框背景关闭
+        helpModal.addEventListener('click', function(e) {
+            if (e.target === helpModal) {
+                helpModal.classList.remove('show');
+            }
+        });
+
+        // 按 ESC 键关闭
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && helpModal.classList.contains('show')) {
+                helpModal.classList.remove('show');
+            }
+        });
+
+        console.log('算一卦程序初始化完成！');
+    </script>
+</body>
+</html>
